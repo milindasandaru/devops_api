@@ -10,7 +10,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          repository: milindasandaru/devops_api
       - name: Set up Node.js
         uses: actions/setup-node@v2
         with:
