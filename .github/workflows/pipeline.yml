@@ -24,3 +24,6 @@ jobs:
       - name: Run tests
         run: npm test
         working-directory: .
+      - name: Build Docker image
+        run: docker build -t devops_api .
+        
