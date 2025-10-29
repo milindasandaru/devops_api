@@ -1,0 +1,12 @@
+node_modules/
+.env
+dist/
+build/
+.DS_Store
+coverage/
+.vscode/
+logs/
+*.log
+/.idea
+npm-debug.log
+/.cache
