@@ -8,3 +8,9 @@ RUN npm install
 COPY . .
 
 CMD ["npm", "start"]
+
+# Metadata
+LABEL maintainer="maintainer@example.com"
+
+# Expose a default port (adjust if your app listens on a different port)
+EXPOSE 3000
