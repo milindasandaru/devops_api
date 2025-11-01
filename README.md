@@ -1,5 +1,14 @@
 # devops_api
 
+## Quick start
+
+```powershell
+cd C:\Milinda\coding\git\devops_api\devops_api
+npm install
+npm test
+npm start
+```
+
 ## Docker
 
 Build the Docker image from the nested project directory:
