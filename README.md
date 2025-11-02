@@ -1,5 +1,7 @@
 # devops_api
 
+![CI](https://github.com/milindasandaru/devops_api/actions/workflows/pipeline.yml/badge.svg?branch=development)
+
 ## Quick start
 
 ```powershell
