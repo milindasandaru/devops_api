@@ -22,3 +22,12 @@ docker run --rm -p 3000:3000 devops_api
 ```
 
 If your app uses a different port, adjust the `-p` mapping accordingly.
+
+---
+
+## Contributing and community
+
+- See [CONTRIBUTING.md](./CONTRIBUTING.md)
+- Read our [Code of Conduct](./CODE_OF_CONDUCT.md)
+- Security? See [SECURITY.md](./SECURITY.md)
+- License: [MIT](./LICENSE)
