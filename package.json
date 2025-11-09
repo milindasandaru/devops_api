@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "run": "node index.js",
-    "test": "node test.js"
+    "test": "node test.js",
+    "lint": "echo 'No lint configured yet'"
   },
   "repository": {
     "type": "git",
