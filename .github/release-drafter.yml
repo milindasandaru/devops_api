@@ -1,0 +1,32 @@
+name-template: 'v$NEXT_PATCH_VERSION'
+categories:
+  - title: '🚀 Features'
+    labels:
+      - feature
+  - title: '🐛 Bug Fixes'
+    labels:
+      - bug
+  - title: '🧰 Maintenance'
+    labels:
+      - chore
+change-template: '- $TITLE (#$NUMBER)'
+change-title-escapes: '<>&'
+version-resolver:
+  major:
+    labels:
+      - major
+  minor:
+    labels:
+      - minor
+  patch:
+    labels:
+      - patch
+  default: patch
+autolabeler:
+  - label: feature
+    title:
+      - '/feat/i'
+  - label: bug
+    title:
+      - '/fix/i'
+
