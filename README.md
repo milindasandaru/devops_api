@@ -2,6 +2,8 @@
 # under development
 
 ![CI](https://github.com/milindasandaru/devops_api/actions/workflows/pipeline.yml/badge.svg?branch=development)
+![Release Drafter](https://img.shields.io/badge/release--drafter-enabled-blue?logo=github)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 ## Quick start
 
