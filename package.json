@@ -1,0 +1,25 @@
+{
+  "name": "devops_api",
+  "version": "1.0.0",
+  "description": "![CI](https://github.com/milindasandaru/devops_api/actions/workflows/pipeline.yml/badge.svg?branch=development) ![Release Drafter](https://img.shields.io/badge/release--drafter-enabled-blue?logo=github) ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/milindasandaru/devops_api.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/milindasandaru/devops_api/issues"
+  },
+  "homepage": "https://github.com/milindasandaru/devops_api#readme",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
+  }
+}
