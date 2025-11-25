@@ -1,0 +1,5 @@
+{"level":"info","message":"Root endpoint accessed!","service":"devops-api","timestamp":"2025-11-25T15:24:46.144Z"}
+{"level":"info","message":"::1 - - [25/Nov/2025:15:24:46 +0000] \"GET / HTTP/1.1\" 304 - \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0\"","service":"devops-api","timestamp":"2025-11-25T15:24:46.150Z"}
+{"level":"info","message":"::1 - - [25/Nov/2025:15:24:46 +0000] \"GET /favicon.ico HTTP/1.1\" 404 150 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0\"","service":"devops-api","timestamp":"2025-11-25T15:24:46.400Z"}
+{"level":"info","message":"Root endpoint accessed!","service":"devops-api","timestamp":"2025-11-25T15:24:51.745Z"}
+{"level":"info","message":"::1 - - [25/Nov/2025:15:24:51 +0000] \"GET / HTTP/1.1\" 304 - \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0\"","service":"devops-api","timestamp":"2025-11-25T15:24:51.746Z"}

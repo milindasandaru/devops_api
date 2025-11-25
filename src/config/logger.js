@@ -1,26 +1,27 @@
-import { format, transport, winston } from 'winston';
+import winston from 'winston';
 
-const logger = winston.createLogger({
+const { createLogger, format, transports } = winston;
+
+const logger = createLogger({
     level: process.env.LOG_LEVEL || 'info',
-    format: winston.format.combine((
-        winston.format.timestamp(),
-        winston.format.errors({ stack: true }),
-        winston.format.json()
-    )),
-    defaultMeta: {service: 'devops-api'},
-    transport: [
-        new winston.transports.File({ filename: 'logs/error.log', level: 'error'}),
-        new winston.transports.File({ filename: 'logs/combined.log' }),
+    format: format.combine(
+        format.timestamp(),
+        format.errors({ stack: true }),
+        format.json()
+    ),
+    defaultMeta: { service: 'devops-api' },
+    transports: [
+        new transports.File({ filename: 'logs/error.log', level: 'error' }),
+        new transports.File({ filename: 'logs/combined.log' }),
     ],
 });
 
-if(process.env.NODE_ENV !== 'production') {
-    logger.add(new winston.transports.Console({
-        format: winston.format.combine(
-            winston.format.colorize(),
-            winston.format.simple(),
-        ),
-    }));
+if (process.env.NODE_ENV !== 'production') {
+    logger.add(
+        new transports.Console({
+            format: format.combine(format.colorize(), format.simple()),
+        })
+    );
 }
 
 export default logger;
