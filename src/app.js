@@ -13,8 +13,9 @@ app.use(helmet());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(morgan('combined', { stream: { write: msg => logger.info(msg.trim()) } }));
-
+app.use(
+  morgan('combined', { stream: { write: msg => logger.info(msg.trim()) } })
+);
 
 app.get('/', (req, res) => {
   logger.info('Root endpoint accessed!');
@@ -22,16 +23,21 @@ app.get('/', (req, res) => {
 });
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'OK', timestamp: new Date().toISOString(), uptime: process.uptime() });
+  res
+    .status(200)
+    .json({
+      status: 'OK',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+    });
 });
 
 // Routes
 app.use('/api/auth', (await import('#routes/auth.routes.js')).default);
 
 // 404 Handler
-app.use((req, res, next) => {
+app.use((req, res) => {
   res.status(404).json({ message: 'Page not found' });
 });
 
 export default app;
-

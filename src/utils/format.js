@@ -1,10 +1,8 @@
-export const formatValidationErrors = (errors) => {
-    if (!errors || !errors.issues) return "Validation Failed";
+export const formatValidationErrors = errors => {
+  if (!errors || !errors.issues) return 'Validation Failed';
 
-    if(Array.isArray(errors.issues)) return errors.issues;    
+  if (Array.isArray(errors.issues))
+    return errors.issues.map(err => err.message).join(', ');
 
-    return errors.map(err => ({
-        field: err.path.join('.'),
-        message: err.message,
-    }));
-}
+  return JSON.stringify(errors);
+};
