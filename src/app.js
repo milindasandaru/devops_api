@@ -21,4 +21,17 @@ app.get('/', (req, res) => {
   res.status(200).send('Hello, DevOps API is running!');
 });
 
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'OK', timestamp: new Date().toISOString(), uptime: process.uptime() });
+});
+
+// Routes
+app.use('/api/auth', (await import('#routes/auth.routes.js')).default);
+
+// 404 Handler
+app.use((req, res, next) => {
+  res.status(404).json({ message: 'Page not found' });
+});
+
 export default app;
+
