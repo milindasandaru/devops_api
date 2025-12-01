@@ -4,7 +4,7 @@ import { signup } from '#controllers/auth.controller.js';
 const router = express.Router();
 
 // Sample authentication route
-router.post('/sign-up', signup); 
+router.post('/sign-up', signup);
 
 router.post('/sign-in', async (req, res) => {
   res.send('POST /api/auth/sign-in endpoint');
