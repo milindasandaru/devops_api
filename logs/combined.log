@@ -95,3 +95,9 @@
 {"level":"info","message":"::ffff:127.0.0.1 - - [01/Dec/2025:09:14:36 +0000] \"POST /api/auth/sign-up HTTP/1.1\" 201 150 \"-\" \"Thunder Client (https://www.thunderclient.com)\"","service":"devops-api","timestamp":"2025-12-01T09:14:36.358Z"}
 {"level":"info","message":"User signed up: admin@devlead.com","service":"devops-api","timestamp":"2025-12-01T09:14:49.455Z"}
 {"level":"info","message":"::ffff:127.0.0.1 - - [01/Dec/2025:09:14:49 +0000] \"POST /api/auth/sign-up HTTP/1.1\" 201 150 \"-\" \"Thunder Client (https://www.thunderclient.com)\"","service":"devops-api","timestamp":"2025-12-01T09:14:49.456Z"}
+{"level":"info","message":"User signed up: admin@devlead.com","service":"devops-api","timestamp":"2025-12-01T09:24:59.243Z"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [01/Dec/2025:09:24:59 +0000] \"POST /api/auth/sign-up HTTP/1.1\" 201 150 \"-\" \"Thunder Client (https://www.thunderclient.com)\"","service":"devops-api","timestamp":"2025-12-01T09:24:59.247Z"}
+{"level":"info","message":"User signed up: admin@devlead.com","service":"devops-api","timestamp":"2025-12-01T09:36:51.682Z"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [01/Dec/2025:09:36:51 +0000] \"POST /api/auth/sign-up HTTP/1.1\" 201 405 \"-\" \"Thunder Client (https://www.thunderclient.com)\"","service":"devops-api","timestamp":"2025-12-01T09:36:51.687Z"}
+{"level":"info","message":"User signed up: admin@devlead.com","service":"devops-api","timestamp":"2025-12-01T12:32:14.916Z"}
+{"level":"info","message":"::ffff:127.0.0.1 - - [01/Dec/2025:12:32:14 +0000] \"POST /api/auth/sign-up HTTP/1.1\" 201 405 \"-\" \"Thunder Client (https://www.thunderclient.com)\"","service":"devops-api","timestamp":"2025-12-01T12:32:14.920Z"}

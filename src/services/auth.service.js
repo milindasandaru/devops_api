@@ -49,3 +49,4 @@ export const createUser = async (name, email, password, role) => {
     throw error;
   }
 };
+
