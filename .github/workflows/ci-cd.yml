@@ -1,0 +1,120 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test_build:
+    name: Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --if-present
+        # Fail fast on lint issues
+
+      - name: Test
+        run: npm test --if-present
+
+      - name: Build
+        run: npm run build --if-present
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: |
+            dist/**
+            build/**
+
+  docker_publish:
+    name: Build & Publish Image
+    needs: test_build
+    runs-on: ubuntu-latest
+    env:
+      DOCKER_USER: ${{ secrets.DOCKER_USER }}
+      DOCKER_PASS: ${{ secrets.DOCKER_PASS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to registry
+        uses: docker/login-action@v2
+        with:
+          username: ${{ env.DOCKER_USER }}
+          password: ${{ env.DOCKER_PASS }}
+        # Authenticate to container registry using repo secrets
+
+      - name: Build and push
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKER_USER }}/devops_api:latest
+            ${{ env.DOCKER_USER }}/devops_api:${{ github.sha }}
+        # Tags: latest + immutable SHA
+
+  deploy:
+    name: Deploy
+    needs: docker_publish
+    runs-on: ubuntu-latest
+    env:
+      DOCKER_USER: ${{ secrets.DOCKER_USER }}
+      DOCKER_PASS: ${{ secrets.DOCKER_PASS }}
+      DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+      DEPLOY_TARGET: ${{ secrets.DEPLOY_TARGET }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+      DEPLOY_WEBHOOK: ${{ secrets.DEPLOY_WEBHOOK }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy (select)
+        run: |
+          # Choose deployment strategy via secret DEPLOY_TARGET: ec2 | k8s | webhook
+          if [ "$DEPLOY_TARGET" = "ec2" ]; then
+            echo "EC2: SSH + pull + restart"
+            if [ -n "$DEPLOY_KEY" ]; then
+              echo "$DEPLOY_KEY" > deploy_key.pem
+              chmod 600 deploy_key.pem
+              scp -i deploy_key.pem deploy/deploy_ec2.sh $DEPLOY_USER@$DEPLOY_HOST:/tmp/
+              ssh -i deploy_key.pem $DEPLOY_USER@$DEPLOY_HOST "bash /tmp/deploy_ec2.sh ${{ github.sha }}"
+            else
+              echo "Missing DEPLOY_KEY secret for EC2 deploy"; exit 1
+            fi
+          elif [ "$DEPLOY_TARGET" = "k8s" ]; then
+            echo "Kubernetes: apply manifests and set image"
+            if [ -n "$KUBE_CONFIG" ]; then
+              echo "$KUBE_CONFIG" > kubeconfig
+              export KUBECONFIG=$PWD/kubeconfig
+              kubectl apply -f k8s/
+              kubectl set image deployment/devops-api devops-api=$DOCKER_USER/devops_api:${{ github.sha }}
+            else
+              echo "Missing KUBE_CONFIG secret for k8s deploy"; exit 1
+            fi
+          else
+            echo "Webhook deploy"
+            if [ -n "$DEPLOY_WEBHOOK" ]; then
+              curl -X POST -H 'Content-Type: application/json' -d '{"ref":"main"}' $DEPLOY_WEBHOOK
+            else
+              echo "Missing DEPLOY_WEBHOOK secret"; exit 1
+            fi
+          fi

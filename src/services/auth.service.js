@@ -1,6 +1,6 @@
 import logger from '#config/logger.js';
 import { db } from '#config/database.js';
-import { users } from '#models/users.model.js';
+import { users } from '#models/user.model.js';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcrypt';
 
@@ -50,3 +50,25 @@ export const createUser = async (name, email, password, role) => {
   }
 };
 
+export const getUserByEmail = async email => {
+  try {
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    return result.length ? result[0] : null;
+  } catch (error) {
+    logger.error('Error fetching user by email: ', error);
+    throw error;
+  }
+};
+
+export const verifyPassword = async (plainPassword, passwordHash) => {
+  try {
+    return await bcrypt.compare(plainPassword, passwordHash);
+  } catch (error) {
+    logger.error('Password verify error: ', error);
+    throw error;
+  }
+};
