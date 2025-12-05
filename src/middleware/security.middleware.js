@@ -52,33 +52,57 @@ const securityMiddleware = async (req, res, next) => {
       throw arcjetError;
     }
 
-    if (decision.isDenied && decision.isDenied() && decision.reason && decision.reason.isBot && decision.reason.isBot()) {
+    if (
+      decision.isDenied &&
+      decision.isDenied() &&
+      decision.reason &&
+      decision.reason.isBot &&
+      decision.reason.isBot()
+    ) {
       logger.warn('Request blocked as bot', {
         ip: req.ip,
         userAgent: req.get('User-Agent'),
         path: req.path,
       });
-      return res.status(403).json({ error: 'Forbidden', message: 'Access denied.' });
+      return res
+        .status(403)
+        .json({ error: 'Forbidden', message: 'Access denied.' });
     }
 
-    if (decision.isDenied && decision.isDenied() && decision.reason && decision.reason.isShield && decision.reason.isShield()) {
+    if (
+      decision.isDenied &&
+      decision.isDenied() &&
+      decision.reason &&
+      decision.reason.isShield &&
+      decision.reason.isShield()
+    ) {
       logger.warn('Shield Blocked request', {
         ip: req.ip,
         userAgent: req.get('User-Agent'),
         path: req.path,
         method: req.method,
       });
-      return res.status(403).json({ error: 'Forbidden', message: 'Access denied.' });
+      return res
+        .status(403)
+        .json({ error: 'Forbidden', message: 'Access denied.' });
     }
 
-    if (decision.isDenied && decision.isDenied() && decision.reason && decision.reason.isRateLimit && decision.reason.isRateLimit()) {
+    if (
+      decision.isDenied &&
+      decision.isDenied() &&
+      decision.reason &&
+      decision.reason.isRateLimit &&
+      decision.reason.isRateLimit()
+    ) {
       logger.warn('Rate Limit Exceeded', {
         ip: req.ip,
         userAgent: req.get('User-Agent'),
         path: req.path,
         method: req.method,
       });
-      return res.status(403).json({ error: 'Forbidden', message: 'Access denied.' });
+      return res
+        .status(403)
+        .json({ error: 'Forbidden', message: 'Access denied.' });
     }
 
     return next();

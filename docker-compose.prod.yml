@@ -9,5 +9,5 @@ services:
       # DATABASE_URL must be set in .env.production or via deployment secrets
       NODE_ENV: production
     ports:
-      - "3000:3000"
-    command: ["npm", "start"]
+      - '3000:3000'
+    command: ['npm', 'start']

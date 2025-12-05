@@ -102,7 +102,7 @@ src/
 - Build: `docker build -t <repo>:<tag> .`
 - Run: `docker run -d -p 3000:3000 --env-file .env <repo>:<tag>`
 - CI/CD: push to `main` triggers GitHub Actions to test, build, push image, and deploy (depending on configured target)
- 
+
 10. Docker & CI (summary)
 
 This project includes helper scripts and CI automation to build and publish Docker images for development and production. Key points:
@@ -112,4 +112,3 @@ This project includes helper scripts and CI automation to build and publish Dock
 - The CI workflow (`.github/workflows/docker-publish.yml`) builds and pushes images to GitHub Container Registry (`ghcr.io`). The workflow can be run manually and includes a safety check to ensure no `.env` files are baked into the final image.
 
 For full details and commands see the `Docker & CI` section in the project docs or consult the workflow and scripts under `.github/workflows` and `scripts/`.
-

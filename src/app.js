@@ -33,8 +33,24 @@ app.get('/health', (req, res) => {
   });
 });
 
+// DB health check: perform a lightweight query to ensure DB connectivity.
+app.get('/health/db', async (req, res) => {
+  try {
+    const { getAllUsers } = await import('#services/auth.service.js');
+    // Try a small query — if the users table doesn't exist or DB is unreachable
+    // this will throw and return a 500 with the error message.
+    const users = await getAllUsers();
+    return res.status(200).json({ ok: true, usersCount: users.length });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ ok: false, error: error.message || String(error) });
+  }
+});
+
 // Routes
 app.use('/api/auth', (await import('#routes/auth.routes.js')).default);
+app.use('/api/users', (await import('#routes/user.routes.js')).default);
 
 // 404 Handler
 app.use((req, res) => {
