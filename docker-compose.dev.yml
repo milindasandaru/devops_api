@@ -1,0 +1,36 @@
+services:
+  neon-local:
+    image: postgres:15-alpine
+    container_name: postgres-local
+    ports:
+      - '5432:5432'
+    env_file:
+      - .env.neonlocal
+    volumes:
+      - neon-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', 'localhost', '-p', '5432']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: devops_api_app
+    env_file:
+      - .env.development
+    environment:
+      DATABASE_URL: postgres://devuser:devpass@neon-local:5432/devdb
+      NODE_ENV: development
+    ports:
+      - '3000:3000'
+    depends_on:
+      neon-local:
+        condition: service_healthy
+    command: ['npm', 'run', 'dev']
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+
+volumes:
+  neon-data:

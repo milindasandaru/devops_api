@@ -31,7 +31,7 @@ export const createUser = async (name, email, password, role) => {
       .values({
         name,
         email,
-        password_hash,
+        password: password_hash,
         role,
       })
       .returning({
@@ -60,6 +60,71 @@ export const getUserByEmail = async email => {
     return result.length ? result[0] : null;
   } catch (error) {
     logger.error('Error fetching user by email: ', error);
+    throw error;
+  }
+};
+
+export const getAllUsers = async () => {
+  try {
+    const result = await db.select().from(users);
+    return result;
+  } catch (error) {
+    logger.error('Error fetching all users: ', error);
+    throw error;
+  }
+};
+
+export const getUserById = async id => {
+  try {
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+    return result.length ? result[0] : null;
+  } catch (error) {
+    logger.error('Error fetching user by id: ', error);
+    throw error;
+  }
+};
+
+export const updateUserById = async (id, updates = {}) => {
+  try {
+    const { name, email, password, role } = updates;
+    const updateValues = {};
+    if (typeof name !== 'undefined') updateValues.name = name;
+    if (typeof email !== 'undefined') updateValues.email = email;
+    if (typeof role !== 'undefined') updateValues.role = role;
+    if (typeof password !== 'undefined') {
+      // hash password before updating
+      updateValues.password = await hashPassword(password);
+    }
+
+    const [updated] = await db
+      .update(users)
+      .set(updateValues)
+      .where(eq(users.id, id))
+      .returning({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+        updated_at: users.updated_at,
+      });
+
+    return updated || null;
+  } catch (error) {
+    logger.error('Error updating user: ', error);
+    throw error;
+  }
+};
+
+export const deleteUserById = async id => {
+  try {
+    await db.delete(users).where(eq(users.id, id));
+    return true;
+  } catch (error) {
+    logger.error('Error deleting user: ', error);
     throw error;
   }
 };

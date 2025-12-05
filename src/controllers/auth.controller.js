@@ -3,11 +3,15 @@ import { registerSchema, SignInSchema } from '#validations/auth.validation.js';
 import { formatValidationErrors } from '#utils/format.js';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { getUserByEmail, verifyPassword } from '#services/auth.service.js';
+import {
+  getUserByEmail,
+  verifyPassword,
+  createUser,
+} from '#services/auth.service.js';
 
 export const signup = async (req, res, next) => {
   try {
-    const ValidationResult = registerSchema.safeParse({ body: req.body });
+    const ValidationResult = registerSchema.safeParse(req.body);
 
     if (!ValidationResult.success) {
       const formattedErrors = formatValidationErrors(ValidationResult.error);
@@ -17,8 +21,20 @@ export const signup = async (req, res, next) => {
         .json({ error: 'Validation failed.', details: formattedErrors });
     }
 
-    // Proceed with user creation logic here
-    const { name, email, role = 'user' } = ValidationResult.data.body;
+    // Proceed with user creation logic here — persist the user to the DB
+    const { name = '', email, password, role = 'user' } = ValidationResult.data;
+
+    // Create user in DB (createUser will hash the password)
+    let createdUser;
+    try {
+      createdUser = await createUser(name, email, password, role);
+    } catch (err) {
+      logger.error('Signup Error: ', err);
+      if (err.message && err.message.toLowerCase().includes('already exists')) {
+        return res.status(409).json({ message: 'User already exists' });
+      }
+      throw err;
+    }
     // Generate user ID automatically (simple UUID)
     const userId = crypto.randomUUID
       ? crypto.randomUUID()
@@ -41,7 +57,7 @@ export const signup = async (req, res, next) => {
     logger.info(`User signed up: ${email}`);
     return res.status(201).json({
       message: 'User created successfully',
-      user: { id: userId, name, email, role },
+      user: createdUser,
       token,
     });
   } catch (error) {
@@ -56,7 +72,7 @@ export const signup = async (req, res, next) => {
 
 export const signin = async (req, res, next) => {
   try {
-    const ValidationResult = SignInSchema.safeParse({ body: req.body });
+    const ValidationResult = SignInSchema.safeParse(req.body);
     if (!ValidationResult.success) {
       const formattedErrors = formatValidationErrors(ValidationResult.error);
       logger.warn(`Signin Validation Failed: ${formattedErrors}`);
@@ -64,8 +80,9 @@ export const signin = async (req, res, next) => {
         .status(400)
         .json({ error: 'Validation failed.', details: formattedErrors });
     }
+    const { email, password } = ValidationResult.data;
 
-    const { email, password } = ValidationResult.data.body;
+    logger.debug(`Signin attempt for email: ${email}`);
 
     const user = await getUserByEmail(email);
     if (!user) {
@@ -73,7 +90,15 @@ export const signin = async (req, res, next) => {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
-    const passwordMatches = await verifyPassword(password, user.password_hash);
+    logger.debug(`User record found for ${email}, id=${user.id}`);
+
+    // Verify password (users model stores hashed password in `password` field)
+    logger.debug(`Verifying password for user id=${user.id}`);
+    const passwordMatches = await verifyPassword(password, user.password);
+    logger.debug(
+      `Password verification result for ${email}: ${passwordMatches}`
+    );
+
     if (!passwordMatches) {
       logger.warn(`Signin failed: invalid password for ${email}`);
       return res.status(401).json({ message: 'Invalid credentials' });
@@ -92,19 +117,26 @@ export const signin = async (req, res, next) => {
     });
 
     logger.info(`User signed in: ${email}`);
-    return res
-      .status(200)
-      .json({
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-        },
-        token,
-      });
+    return res.status(200).json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+      token,
+    });
   } catch (error) {
-    logger.error('Signin Error: ', error);
+    // Log full stack for debugging
+    logger.error('Signin Error: ', error && error.stack ? error.stack : error);
+    // In development expose error message/stack to help debugging
+    if (process.env.NODE_ENV === 'development') {
+      return res.status(500).json({
+        message: 'Internal Server Error',
+        error: error.message,
+        stack: error.stack,
+      });
+    }
     res.status(500).json({ message: 'Internal Server Error' });
     next(error);
   }
