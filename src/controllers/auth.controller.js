@@ -92,17 +92,15 @@ export const signin = async (req, res, next) => {
     });
 
     logger.info(`User signed in: ${email}`);
-    return res
-      .status(200)
-      .json({
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-        },
-        token,
-      });
+    return res.status(200).json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+      token,
+    });
   } catch (error) {
     logger.error('Signin Error: ', error);
     res.status(500).json({ message: 'Internal Server Error' });

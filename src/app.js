@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import securityMiddleware from '#middleware/security.middleware.js';
 
 const app = express();
 
@@ -16,6 +17,8 @@ app.use(cookieParser());
 app.use(
   morgan('combined', { stream: { write: msg => logger.info(msg.trim()) } })
 );
+
+app.use(securityMiddleware);
 
 app.get('/', (req, res) => {
   logger.info('Root endpoint accessed!');
