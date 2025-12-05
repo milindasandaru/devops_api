@@ -103,61 +103,13 @@ src/
 - Run: `docker run -d -p 3000:3000 --env-file .env <repo>:<tag>`
 - CI/CD: push to `main` triggers GitHub Actions to test, build, push image, and deploy (depending on configured target)
  
-10. Docker & CI (what was added)
+10. Docker & CI (summary)
 
-- Dev and Prod helper scripts:
-  - `scripts/start-dev.sh` / `scripts/start-dev.ps1` — start development `docker-compose.dev.yml` (Neon local / Postgres + app).
-  - `scripts/start-prod.sh` / `scripts/start-prod.ps1` — start production `docker-compose.prod.yml` in detached mode.
+This project includes helper scripts and CI automation to build and publish Docker images for development and production. Key points:
 
-- Package.json scripts:
-  - `npm run dev:docker` (Unix) / `npm run dev:docker:win` (PowerShell) — start local dev compose.
-  - `npm run prod:docker` / `npm run prod:docker:win` — start production compose.
+- Dev/prod helper scripts are available in `scripts/` and package.json (see `npm run` scripts) to start `docker-compose` setups.
+- Example environment files are provided (`.env.development.example`, `.env.production.example`) — do not commit real secrets. Use CI secrets or a secret manager for production values.
+- The CI workflow (`.github/workflows/docker-publish.yml`) builds and pushes images to GitHub Container Registry (`ghcr.io`). The workflow can be run manually and includes a safety check to ensure no `.env` files are baked into the final image.
 
-- Example env files (safe placeholders added):
-  - `.env.development.example` — development placeholders (copy to `.env.development` for local use).
-  - `.env.production.example` — production placeholders (DO NOT store real secrets in the repo).
+For full details and commands see the `Docker & CI` section in the project docs or consult the workflow and scripts under `.github/workflows` and `scripts/`.
 
-- Git & secrets changes:
-  - `logs/` and `*.log` are ignored in `.gitignore`. Existing log files were removed from the repo to avoid leaking runtime logs.
-  - **Important:** Do NOT commit `.env.production` or any file that contains real secrets. Use a secrets manager or GitHub Actions secrets instead.
-
-- Image publish workflow:
-  - `.github/workflows/docker-publish.yml` builds and pushes Docker images to GitHub Container Registry (`ghcr.io`) on push to `main`/`development` or when tagging `v*`.
-  - The workflow was extended with `workflow_dispatch` so you can manually run it from the Actions UI.
-  - After pushing the image the workflow pulls it back and inspects the image for `.env` files; the job fails if any `.env` files are found inside the image (safety check).
-
-11. How images & secrets work (short)
-
-- The Docker image contains anything copied into it at build-time. Your `Dockerfile` runs `npm ci` during build so the final image contains your app code and production dependencies; target machines do not need to install packages.
-- `.dockerignore` excludes `.env*` (present in this repo) so env files are not sent to Docker at build time — they won't be in the image unless explicitly copied.
-- When CI builds and pushes an image to GHCR, the image does not include your git repo secrets if `.dockerignore` and Dockerfile are configured correctly. The CI workflow also checks images for `.env` to be safe.
-
-12. Quick commands
-
-- Build & run locally (optional):
-```
-docker build -t ghcr.io/<owner>/<repo>:localtest .
-docker run --rm -e NODE_ENV=production -e DATABASE_URL="$DATABASE_URL" -p 3000:3000 ghcr.io/<owner>/<repo>:localtest
-```
-
-- Use CI to build & push (trigger via git):
-```
-git add .
-git commit -m "build: trigger image build"
-git push origin development
-# or push a tag
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-- Pull & run pushed image:
-```
-docker pull ghcr.io/<owner>/<repo>:latest
-docker run --rm -e DATABASE_URL="$DATABASE_URL" -p 3000:3000 ghcr.io/<owner>/<repo>:latest
-```
-
-13. Security & next steps
-
-- Rotate any secrets that were previously committed to the repo.
-- Use GitHub Actions secrets, cloud secret managers, or your orchestrator's secret mechanism to inject production secrets at deploy/runtime.
-- Consider adding an image vulnerability scan (Trivy) in the CI workflow.
