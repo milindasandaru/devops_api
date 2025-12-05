@@ -160,8 +160,4 @@ docker run --rm -e DATABASE_URL="$DATABASE_URL" -p 3000:3000 ghcr.io/<owner>/<re
 
 - Rotate any secrets that were previously committed to the repo.
 - Use GitHub Actions secrets, cloud secret managers, or your orchestrator's secret mechanism to inject production secrets at deploy/runtime.
-- Consider adding an image vulnerability scan (Trivy) in the CI workflow — I can add this if you want.
-
-If you'd like, I can also update `docker-compose.prod.yml` to reference the GHCR image instead of building locally, and add a README snippet showing how to make the image public or authenticate to pull it.
-
----
+- Consider adding an image vulnerability scan (Trivy) in the CI workflow.
