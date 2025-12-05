@@ -25,7 +25,9 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "dev:docker": "sh ./scripts/start-dev.sh",
-    "dev:docker:win": "powershell -ExecutionPolicy Bypass -File ./scripts/start-dev.ps1"
+    "dev:docker:win": "powershell -ExecutionPolicy Bypass -File ./scripts/start-dev.ps1",
+    "prod:docker": "sh ./scripts/start-prod.sh",
+    "prod:docker:win": "powershell -ExecutionPolicy Bypass -File ./scripts/start-prod.ps1"
   },
   "repository": {
     "type": "git",
